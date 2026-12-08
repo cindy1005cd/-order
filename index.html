@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>享糕點 年節預購</title>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  :root { --red:#a8322a; --red-dark:#7d221c; --gold:#b9892f; --bg:#faf6f0; --card:#fff; --text:#2b2522; --muted:#7a6f68; --line:#eadfd2; --ok:#2f7d4f; --err:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:16px; line-height:1.6; padding-bottom:110px; }
+  .wrap { max-width:520px; margin:0 auto; padding:0 14px; }
+  .hero { background:var(--red); color:#fff; padding:22px 18px 20px; text-align:center; }
+  .hero .brand { font-size:13px; letter-spacing:.3em; color:#f3d9a4; }
+  .hero h1 { margin:4px 0 2px; font-size:24px; font-weight:600; }
+  .hero p { margin:0; font-size:14px; color:#f6e6e3; }
+  .demo { background:#fff4d6; color:#7a5a12; font-size:13px; padding:8px 12px; text-align:center; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:14px 0; }
+  .card h2 { font-size:17px; margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+  .step { width:24px; height:24px; border-radius:50%; background:var(--red); color:#fff; font-size:13px; display:inline-flex; align-items:center; justify-content:center; }
+  .promo { background:#fff8ea; border:1px solid #f0dcb0; border-radius:14px; padding:12px 14px; margin:14px 0; font-size:14px; color:#6b4d12; }
+  .muted { color:var(--muted); } .small { font-size:13px; }
+  .prod { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+  .prod:first-of-type { border-top:none; }
+  .prod-name { font-weight:600; }
+  .price { color:var(--red); font-weight:600; font-size:15px; }
+  .stepper-wrap { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+  .stepper { width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:#fff; font-size:20px; color:var(--red); cursor:pointer; }
+  .stepper:disabled { color:#ccc; }
+  .qty { min-width:26px; text-align:center; font-weight:600; }
+  .slots { display:grid; gap:8px; }
+  .slot { display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#fff; font-size:15px; color:var(--text); cursor:pointer; }
+  .slot.sel { border:2px solid var(--red); background:#fdf1ef; padding:11px 13px; }
+  .slot:disabled { opacity:.45; cursor:not-allowed; }
+  .slot .left { font-size:13px; color:var(--muted); white-space:nowrap; margin-left:8px; }
+  .slot .left.low { color:var(--err); }
+  label.f { display:block; font-size:14px; color:var(--muted); margin:10px 0 4px; }
+  input[type=text], input[type=tel], textarea { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--text); }
+  textarea { min-height:64px; resize:vertical; }
+  .pays { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .pay { padding:10px 4px; border:1px solid var(--line); border-radius:10px; background:#fff; font-size:14px; text-align:center; cursor:pointer; color:var(--text); }
+  .pay.sel { border:2px solid var(--red); background:#fdf1ef; padding:9px 3px; }
+  .err { color:var(--err); font-size:13px; margin:6px 0 0; min-height:0; }
+  .err:empty { display:none; }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .bar-in { max-width:520px; margin:0 auto; display:flex; align-items:center; gap:12px; }
+  .bar .sum { flex:1; }
+  .bar .total { font-size:20px; font-weight:700; color:var(--red); }
+  .bar .disc { font-size:12px; color:var(--ok); }
+  .btn { border:none; border-radius:12px; background:var(--red); color:#fff; font:inherit; font-weight:600; padding:12px 22px; cursor:pointer; }
+  .btn:disabled { background:#c9a7a3; }
+  .btn.ghost { background:#fff; color:var(--red); border:1px solid var(--red); }
+  .orders summary { cursor:pointer; font-weight:600; }
+  .order-row { border-top:1px solid var(--line); padding:8px 0; font-size:14px; }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:20px; background:#f1ece6; color:var(--muted); margin-left:4px; }
+  .tag.ok { background:#e5f3ea; color:var(--ok); }
+  .done { text-align:center; padding:24px 16px; }
+  .done .check { width:56px; height:56px; border-radius:50%; background:#e5f3ea; color:var(--ok); font-size:30px; display:flex; align-items:center; justify-content:center; margin:0 auto 8px; }
+  .kv { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-top:1px solid var(--line); font-size:15px; }
+  .kv:first-child { border-top:none; }
+  .kv b { text-align:right; }
+  .info { background:#faf6f0; border-radius:10px; padding:10px 12px; font-size:14px; white-space:pre-line; margin-top:8px; }
+  .loading { text-align:center; padding:80px 20px; color:var(--muted); }
+  .toast { position:fixed; left:50%; bottom:96px; transform:translateX(-50%); background:#2b2522; color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; max-width:90%; z-index:10; }
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">載入中…</div></div>
+
+<script>
+/* ===== 只需要改這兩行 ===== */
+const CONFIG = {
+  LIFF_ID: '請貼上 LIFF ID',
+  API_URL: '請貼上 Apps Script 網址',
+};
+/* ========================== */
+
+const DEMO = new URLSearchParams(location.search).has('demo') || CONFIG.LIFF_ID.indexOf('請') === 0;
+
+const MOCK = {
+  ok: true, user: { name: '王小明' }, firstOrder: true,
+  myOrders: [],
+  settings: {
+    cutoffText: '1/24（日）23:59', closed: false, couponAmount: 50, couponMin: 280, couponActive: true,
+    earlyRate: 0.95, earlyActive: true, earlyEndText: '12/31（四）',
+    address: '【工廠地址】', bankInfo: '【銀行代碼／帳號／戶名】', linePayInfo: '【LINE Pay 收款說明】',
+    reminder: '蘿蔔糕、油飯為冷藏商品，取貨後請立刻冷藏。',
+  },
+  products: [
+    { id: 'SET3', name: '三味嚐鮮組', desc: '港式＋素食＋芋頭各一條', price: 280, units: 3 },
+    { id: 'HK', name: '港式蘿蔔糕', desc: '', price: 100, units: 1 },
+    { id: 'VEG', name: '素食蘿蔔糕', desc: '', price: 100, units: 1 },
+    { id: 'TARO', name: '芋頭蘿蔔糕', desc: '', price: 100, units: 1 },
+  ],
+  slots: [
+    { id: '0130AM', label: '1/30（六）上午 09:00–12:00', remaining: 40 },
+    { id: '0130PM', label: '1/30（六）下午 14:00–17:00', remaining: 6 },
+    { id: '0131AM', label: '1/31（日）上午 09:00–12:00', remaining: 0 },
+    { id: '0201AM', label: '2/1（一）上午 09:00–12:00', remaining: 25 },
+  ],
+};
+
+const state = { data: null, cart: {}, slotId: null, payMethod: '取貨付現', submitting: false };
+const refs = { qty: {}, minus: {} };
+const app = document.getElementById('app');
+
+function h(tag, attrs) {
+  const el = document.createElement(tag);
+  Object.keys(attrs || {}).forEach(function (k) {
+    const v = attrs[k];
+    if (v == null || v === false) return;
+    if (k === 'class') el.className = v;
+    else if (k.indexOf('on') === 0) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  });
+  for (let i = 2; i < arguments.length; i++) {
+    [].concat(arguments[i]).forEach(function (kid) {
+      if (kid == null || kid === false) return;
+      el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    });
+  }
+  return el;
+}
+const money = function (n) { return 'NT$' + Number(n).toLocaleString('zh-TW'); };
+
+function toast(msg) {
+  const t = h('div', { class: 'toast', role: 'status' }, msg);
+  document.body.append(t);
+  setTimeout(function () { t.remove(); }, 3500);
+}
+
+async function api(body) {
+  const payload = Object.assign({}, body, { idToken: liff.getIDToken() });
+  const res = await fetch(CONFIG.API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+  });
+  return res.json();
+}
+
+async function start() {
+  try {
+    if (DEMO) {
+      state.data = JSON.parse(JSON.stringify(MOCK));
+    } else {
+      await liff.init({ liffId: CONFIG.LIFF_ID });
+      if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+      const data = await api({ action: 'init' });
+      if (!data.ok) throw new Error(data.error);
+      state.data = data;
+    }
+    render();
+  } catch (e) {
+    app.replaceChildren(h('div', { class: 'wrap' }, h('div', { class: 'card done' },
+      h('h2', { style: 'justify-content:center' }, '頁面載入失敗'),
+      h('p', { class: 'muted' }, (e && e.message) || '請檢查網路後再試一次。'),
+      h('button', { class: 'btn', onclick: function () { location.reload(); } }, '重新載入'))));
+  }
+}
+
+/* ---------- 計算 ---------- */
+function cartLines() {
+  return state.data.products.filter(function (p) { return state.cart[p.id] > 0; })
+    .map(function (p) { return { p: p, qty: state.cart[p.id] }; });
+}
+function unitsNeeded() {
+  return cartLines().reduce(function (a, l) { return a + l.p.units * l.qty; }, 0);
+}
+function calc() {
+  const s = state.data.settings;
+  const subtotal = cartLines().reduce(function (a, l) { return a + l.p.price * l.qty; }, 0);
+  const coupon = state.data.firstOrder && s.couponActive && subtotal >= s.couponMin ? s.couponAmount : 0;
+  const early = s.earlyActive ? Math.round(subtotal * (1 - s.earlyRate)) : 0;
+  let discount = 0, label = '';
+  if (coupon || early) {
+    if (coupon >= early) { discount = coupon; label = '首購券'; }
+    else { discount = early; label = '早鳥 ' + Math.round(s.earlyRate * 100) + ' 折'; }
+  }
+  return { subtotal: subtotal, discount: discount, label: label, total: subtotal - discount };
+}
+
+/* ---------- 畫面 ---------- */
+function render() {
+  const d = state.data, s = d.settings;
+  app.replaceChildren();
+  app.append(h('header', { class: 'hero' },
+    h('div', { class: 'brand' }, '享糕點'),
+    h('h1', null, '年節預購'),
+    h('p', null, (s.cutoffText ? s.cutoffText + ' 截單 · ' : '') + '工廠自取')));
+  if (DEMO) app.append(h('div', { class: 'demo' }, '預覽模式：資料為範例，送出不會建立真的訂單'));
+
+  const wrap = h('div', { class: 'wrap' });
+  app.append(wrap);
+
+  if (s.closed) {
+    wrap.append(h('div', { class: 'card done' }, h('h2', { style: 'justify-content:center' }, '今年預購已截單'),
+      h('p', { class: 'muted' }, '謝謝大家的支持！有問題請直接私訊我們。')));
+    if (d.myOrders.length) wrap.append(myOrdersCard(true));
+    return;
+  }
+
+  const promos = [];
+  if (d.firstOrder && s.couponActive) promos.push('首購券：第一筆滿 ' + money(s.couponMin) + ' 折 ' + money(s.couponAmount));
+  if (s.earlyActive) promos.push('早鳥 ' + Math.round(s.earlyRate * 100) + ' 折：' + s.earlyEndText + ' 前下單');
+  if (promos.length) {
+    wrap.append(h('div', { class: 'promo' }, promos.map(function (p) { return h('div', null, p); }),
+      promos.length > 1 ? h('div', { class: 'small' }, '兩種優惠會自動幫你選划算的那個，不能同時使用') : null));
+  }
+  if (d.myOrders.length) wrap.append(myOrdersCard(false));
+
+  // 1. 商品
+  const prodCard = h('section', { class: 'card' }, h('h2', null, h('span', { class: 'step' }, '1'), '選商品'));
+  d.products.forEach(function (p) {
+    refs.qty[p.id] = h('span', { class: 'qty', 'aria-live': 'polite' }, '0');
+    refs.minus[p.id] = h('button', { class: 'stepper', type: 'button', 'aria-label': '減少' + p.name, onclick: function () { changeQty(p.id, -1); } }, '−');
+    prodCard.append(h('div', { class: 'prod' },
+      h('div', null, h('div', { class: 'prod-name' }, p.name), p.desc ? h('div', { class: 'muted small' }, p.desc) : null, h('div', { class: 'price' }, money(p.price))),
+      h('div', { class: 'stepper-wrap' }, refs.minus[p.id], refs.qty[p.id],
+        h('button', { class: 'stepper', type: 'button', 'aria-label': '增加' + p.name, onclick: function () { changeQty(p.id, 1); } }, '+'))));
+  });
+  refs.prodErr = h('p', { class: 'err' });
+  prodCard.append(refs.prodErr);
+  wrap.append(prodCard);
+
+  // 2. 時段
+  refs.slotBox = h('div', { class: 'slots' });
+  refs.slotErr = h('p', { class: 'err' });
+  refs.slotCard = h('section', { class: 'card' }, h('h2', null, h('span', { class: 'step' }, '2'), '選自取時段'),
+    s.address ? h('p', { class: 'muted small', style: 'margin:-4px 0 10px' }, '地點：' + s.address) : null,
+    refs.slotBox, refs.slotErr);
+  wrap.append(refs.slotCard);
+  renderSlots();
+
+  // 3. 資料
+  refs.name = h('input', { type: 'text', id: 'name', maxlength: '20', autocomplete: 'name', value: d.user.name || '' });
+  refs.phone = h('input', { type: 'tel', id: 'phone', inputmode: 'numeric', maxlength: '12', autocomplete: 'tel', placeholder: '0912345678' });
+  refs.note = h('textarea', { id: 'note', maxlength: '100', placeholder: '例如：會請家人代領' });
+  refs.nameErr = h('p', { class: 'err' });
+  refs.phoneErr = h('p', { class: 'err' });
+  refs.name.addEventListener('input', function () { refs.nameErr.textContent = ''; });
+  refs.phone.addEventListener('input', function () { refs.phoneErr.textContent = ''; });
+  refs.payBtns = ['取貨付現', '轉帳', 'LINE Pay'].map(function (m) {
+    return h('button', { type: 'button', class: 'pay', 'aria-pressed': 'false', onclick: function () { state.payMethod = m; update(); } }, m);
+  });
+  refs.infoCard = h('section', { class: 'card' }, h('h2', null, h('span', { class: 'step' }, '3'), '取貨人資料'),
+    h('label', { class: 'f', for: 'name' }, '姓名'), refs.name, refs.nameErr,
+    h('label', { class: 'f', for: 'phone' }, '手機'), refs.phone, refs.phoneErr,
+    h('label', { class: 'f' }, '付款方式'), h('div', { class: 'pays', role: 'group', 'aria-label': '付款方式' }, refs.payBtns),
+    h('label', { class: 'f', for: 'note' }, '備註（選填）'), refs.note);
+  wrap.append(refs.infoCard);
+
+  // 底部合計
+  refs.total = h('div', { class: 'total' }, money(0));
+  refs.disc = h('div', { class: 'disc' });
+  refs.submit = h('button', { class: 'btn', type: 'button', onclick: submit }, '送出訂單');
+  app.append(h('div', { class: 'bar' }, h('div', { class: 'bar-in' }, h('div', { class: 'sum' }, h('div', { class: 'small muted' }, '合計'), refs.total, refs.disc), refs.submit)));
+
+  update();
+}
+
+function myOrdersCard(open) {
+  const list = state.data.myOrders;
+  return h('details', { class: 'card orders', open: open },
+    h('summary', null, '你的訂單（' + list.length + '）'),
+    list.map(function (o) {
+      return h('div', { class: 'order-row' },
+        h('div', null, h('b', null, o.id), h('span', { class: 'tag' + (o.status === '已取消' ? '' : ' ok') }, o.status), h('span', { class: 'tag' + (o.payStatus === '已付款' ? ' ok' : '') }, o.payStatus)),
+        h('div', { class: 'muted small' }, o.slotLabel),
+        h('div', { class: 'small' }, o.itemsText + '　' + money(o.total)));
+    }),
+    h('p', { class: 'muted small', style: 'margin:8px 0 0' }, '要修改或取消，請直接私訊我們。'));
+}
+
+function renderSlots() {
+  refs.slotBtns = {};
+  refs.slotBox.replaceChildren();
+  state.data.slots.forEach(function (sl) {
+    const left = h('span', { class: 'left' });
+    const btn = h('button', { type: 'button', class: 'slot', 'aria-pressed': 'false', onclick: function () { state.slotId = sl.id; refs.slotErr.textContent = ''; update(); } },
+      h('span', null, sl.label), left);
+    refs.slotBtns[sl.id] = { btn: btn, left: left, slot: sl };
+    refs.slotBox.append(btn);
+  });
+  if (!state.data.slots.length) refs.slotBox.append(h('p', { class: 'muted' }, '目前沒有開放的時段，請私訊我們。'));
+}
+
+function changeQty(id, delta) {
+  const next = Math.max(0, Math.min(50, (state.cart[id] || 0) + delta));
+  state.cart[id] = next;
+  refs.prodErr.textContent = '';
+  update();
+}
+
+function update() {
+  state.data.products.forEach(function (p) {
+    const q = state.cart[p.id] || 0;
+    refs.qty[p.id].textContent = q;
+    refs.minus[p.id].disabled = q === 0;
+  });
+  const need = unitsNeeded();
+  Object.keys(refs.slotBtns).forEach(function (id) {
+    const r = refs.slotBtns[id], rem = r.slot.remaining;
+    const blocked = rem === 0 || need > rem;
+    r.btn.disabled = blocked;
+    r.left.textContent = rem === 0 ? '已額滿' : '剩 ' + rem + ' 條';
+    r.left.className = 'left' + (rem > 0 && rem <= 10 ? ' low' : '');
+    if (blocked && state.slotId === id) state.slotId = null;
+    r.btn.classList.toggle('sel', state.slotId === id);
+    r.btn.setAttribute('aria-pressed', String(state.slotId === id));
+  });
+  refs.payBtns.forEach(function (b) {
+    const on = b.textContent === state.payMethod;
+    b.classList.toggle('sel', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  const c = calc();
+  refs.total.textContent = money(c.total);
+  refs.disc.textContent = c.discount ? c.label + ' −' + money(c.discount) : '';
+}
+
+/* ---------- 送出 ---------- */
+async function submit() {
+  if (state.submitting) return;
+  let first = null;
+  if (!cartLines().length) { refs.prodErr.textContent = '請至少選一樣商品'; first = first || refs.prodErr; }
+  if (!state.slotId) { refs.slotErr.textContent = '請選擇自取時段'; first = first || refs.slotCard; }
+  const name = refs.name.value.trim();
+  const phone = refs.phone.value.replace(/[\s-]/g, '');
+  if (!name) { refs.nameErr.textContent = '請填寫取貨人姓名'; first = first || refs.name; }
+  if (!/^09\d{8}$/.test(phone)) { refs.phoneErr.textContent = '請填 09 開頭的 10 碼手機號碼'; first = first || refs.phone; }
+  if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+
+  state.submitting = true;
+  refs.submit.disabled = true;
+  refs.submit.textContent = '送出中…';
+  const payload = {
+    action: 'order', name: name, phone: phone, slotId: state.slotId, payMethod: state.payMethod,
+    note: refs.note.value.trim(),
+    items: cartLines().map(function (l) { return { id: l.p.id, qty: l.qty }; }),
+  };
+  try {
+    const res = DEMO ? demoOrder(payload) : await api(payload);
+    if (!res.ok) {
+      toast(res.error || '送出失敗，請再試一次');
+      if (res.slots) { state.data.slots = res.slots; renderSlots(); update(); refs.slotCard.scrollIntoView({ behavior: 'smooth' }); }
+      return;
+    }
+    if (res.settings) state.data.settings = res.settings;
+    await sendToChat(res.order);
+    renderDone(res.order);
+  } catch (e) {
+    toast('網路不穩，請確認是否已收到訂單再重送，或直接私訊我們');
+  } finally {
+    state.submitting = false;
+    if (refs.submit.isConnected) { refs.submit.disabled = false; refs.submit.textContent = '送出訂單'; }
+  }
+}
+
+function demoOrder(p) {
+  const c = calc();
+  const slot = state.data.slots.filter(function (s) { return s.id === p.slotId; })[0];
+  const lines = cartLines();
+  return { ok: true, order: {
+    id: 'XG1207-001', slotLabel: slot.label,
+    itemsText: lines.map(function (l) { return l.p.name + '×' + l.qty; }).join('、'),
+    items: lines.map(function (l) { return { name: l.p.name, qty: l.qty, amount: l.p.price * l.qty }; }),
+    subtotal: c.subtotal, discount: c.discount, discountLabel: c.label, total: c.total, payMethod: p.payMethod,
+  } };
+}
+
+/** 從客人的聊天室傳一則訂單摘要給官方帳號，你在後台聊天就看得到（不佔訊息則數） */
+async function sendToChat(o) {
+  if (DEMO) return;
+  try {
+    const ctx = liff.getContext();
+    if (!liff.isInClient() || !ctx || ['utou', 'group', 'room'].indexOf(ctx.type) === -1) return;
+    await liff.sendMessages([{ type: 'text', text:
+      '【享糕點訂單】\n編號：' + o.id + '\n自取：' + o.slotLabel + '\n品項：' + o.itemsText +
+      '\n應付：' + money(o.total) + (o.discount ? '（' + o.discountLabel + ' −' + money(o.discount) + '）' : '') +
+      '\n付款：' + o.payMethod }]);
+  } catch (e) { /* 傳不出去也不影響訂單 */ }
+}
+
+function payInfo(o) {
+  const s = state.data.settings;
+  if (o.payMethod === '轉帳') return s.bankInfo + '\n轉帳備註請寫「' + refs.name.value.trim() + '＋' + o.slotLabel.replace(/\s*\d{1,2}:\d{2}.*$/, '') + '」';
+  if (o.payMethod === 'LINE Pay') return s.linePayInfo;
+  return '取貨時付現即可。';
+}
+
+function renderDone(o) {
+  const s = state.data.settings;
+  window.scrollTo(0, 0);
+  app.replaceChildren(
+    h('header', { class: 'hero' }, h('div', { class: 'brand' }, '享糕點'), h('h1', null, '訂購完成'), h('p', null, '謝謝你！我們會在年前用心做好')),
+    h('div', { class: 'wrap' },
+      h('div', { class: 'card' },
+        h('div', { class: 'done', style: 'padding:4px 0 10px' }, h('div', { class: 'check', 'aria-hidden': 'true' }, '✓'), h('div', { class: 'muted small' }, '訂單編號'), h('div', { style: 'font-size:20px;font-weight:700' }, o.id)),
+        h('div', { class: 'kv' }, h('span', null, '自取時段'), h('b', null, o.slotLabel)),
+        o.items.map(function (i) { return h('div', { class: 'kv' }, h('span', null, i.name + ' ×' + i.qty), h('b', null, money(i.amount))); }),
+        o.discount ? h('div', { class: 'kv', style: 'color:var(--ok)' }, h('span', null, o.discountLabel), h('b', null, '−' + money(o.discount))) : null,
+        h('div', { class: 'kv' }, h('span', null, '應付金額'), h('b', { style: 'color:var(--red);font-size:18px' }, money(o.total)))),
+      h('div', { class: 'card' }, h('h2', null, '付款：' + o.payMethod), h('div', { class: 'info' }, payInfo(o))),
+      h('div', { class: 'card' }, h('h2', null, '取貨提醒'),
+        h('div', { class: 'info' }, (s.address ? '地點：' + s.address + '\n' : '') + s.reminder + '\n要修改或取消，請直接私訊我們。')),
+      h('div', { style: 'display:grid;gap:10px;margin:16px 0 30px' },
+        h('button', { class: 'btn', onclick: function () { if (!DEMO && liff.isInClient()) liff.closeWindow(); else location.reload(); } }, '完成'),
+        h('button', { class: 'btn ghost', onclick: function () { location.reload(); } }, '再訂一筆'))));
+}
+
+start();
+</script>
+</body>
+</html>
