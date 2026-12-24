@@ -82,6 +82,7 @@ input,textarea{width:100%;border:1px solid #D9CBB9;border-radius:10px;padding:12
   <div class="hero"><b>享糕點 年節預購</b><span id="heroSub"></span></div>
   <div class="wrap">
     <div class="note" id="promoNote"></div>
+    <details class="note" id="partners" style="display:none"><summary id="partnersTitle" style="cursor:pointer;font-weight:700"></summary><div class="ds" id="partnersList" style="margin-top:6px"></div></details>
     <div id="menuList"></div>
   </div>
   <div class="foot"><div class="in">
@@ -198,6 +199,12 @@ function loadMenu() {
     if (st.earlyEnd && d.now <= st.earlyEnd) { var e = new Date(st.earlyEnd + 8 * 3600e3); notes.push((e.getUTCMonth() + 1) + '/' + e.getUTCDate() + ' 前下單享 ' + Math.round(st.earlyRate * 100) / 10 + ' 折'); }
     if (d.user && d.user.isFirst) notes.push('首購滿 $' + st.firstMin + ' 折 $' + st.firstOff);
     $('promoNote').textContent = notes.length > 1 ? notes.join(';') + '(兩者擇優,不疊加)' : (notes[0] || '取貨時付款,不用先轉帳');
+    var pt = d.settings.partners || [];
+    if (pt.length) {
+      $('partnersTitle').textContent = (d.settings.partnersTitle || pt.length + ' 家合作早餐店都在用') + '(點開看店家)';
+      $('partnersList').textContent = pt.join('、');
+      $('partners').style.display = 'block';
+    } else $('partners').style.display = 'none';
     if (d.user) { $('fName').value = d.user.name || ''; $('fPhone').value = d.user.phone || ''; }
     renderMenu(); updateFoot(); show('pMenu');
   }).catch(function () { fail('網路連線不穩,請稍後再試。'); });
@@ -209,7 +216,7 @@ function stepper(p) {
   return '<span class="st"><button aria-label="減少 ' + esc(p.name) + '" data-dec="' + esc(p.id) + '"' + (q ? '' : ' disabled') + '>−</button><span class="q" id="q_' + esc(p.id) + '">' + q + '</span><button class="plus" aria-label="增加 ' + esc(p.name) + '" data-inc="' + esc(p.id) + '">+</button></span>';
 }
 function priceHtml(p) {
-  if (p.weigh) return '<span class="ds">' + esc(p.desc) + '</span><span class="tag">取貨時秤重付款,不計入下方合計</span>';
+  if (p.weigh) return '<span><span class="pr">預估 ' + money(p.price) + '</span></span><span class="ds">' + esc(p.desc) + '</span>';
   return '<span><span class="pr">' + money(p.price) + '</span>' + (p.orig > p.price ? ' <s>' + money(p.orig) + '</s>' : '') + '</span>';
 }
 function renderMenu() {
@@ -255,8 +262,9 @@ function calc() {
     var q = S.cart[p.id]; if (!q) return;
     count += q; strips += p.strips * q;
     var name = p.name + (p.spec ? ' ' + p.spec : '');
-    if (p.weigh) { weigh.push(name + ' ×' + q); lines.push({ name: name, qty: q, amount: null }); return; }
-    sub += p.price * q; lines.push({ name: name, qty: q, amount: p.price * q });
+    sub += p.price * q;
+    if (p.weigh) { weigh.push(name + ' ×' + q); lines.push({ name: name, qty: q, amount: p.price * q, est: true }); return; }
+    lines.push({ name: name, qty: q, amount: p.price * q });
   });
   var isFirst = d.user && d.user.isFirst, firstValid = !st.firstEnd || d.now <= st.firstEnd;
   var early = (st.earlyEnd && d.now <= st.earlyEnd) ? Math.round(sub * (1 - st.earlyRate)) : 0;
@@ -277,7 +285,7 @@ function updateFoot() {
   $('fDisc').innerHTML = dh; $('fDisc').style.display = dh ? 'flex' : 'none';
   $('fTotal').textContent = money(c.total);
   $('fWeigh').style.display = c.weigh.length ? 'block' : 'none';
-  $('fWeigh').textContent = c.weigh.length ? '另有秤重品項:' + c.weigh.join('、') + ',取貨時秤重付款' : '';
+  $('fWeigh').textContent = c.weigh.length ? '預估金額,臘肉可現場挑選,依秤重計價,多退少補。' : '';
   $('toPickup').disabled = !c.count;
 }
 
@@ -329,11 +337,11 @@ function refreshPick(day, slot) {
 function openConfirm() {
   var c = calc(), d = S.data;
   var h = '<div style="display:flex;justify-content:space-between"><b style="font-size:16px">訂單明細</b><button class="back" style="width:auto;height:auto;font-size:13px;color:var(--red)" data-go="pMenu">修改</button></div>';
-  c.lines.forEach(function (l) { h += '<div class="ln"><span>' + esc(l.name) + ' × ' + l.qty + '</span><span>' + (l.amount == null ? '秤重計價' : money(l.amount)) + '</span></div>'; });
+  c.lines.forEach(function (l) { h += '<div class="ln"><span>' + esc(l.name) + ' × ' + l.qty + '</span><span>' + (l.est ? '預估 ' : '') + money(l.amount) + '</span></div>'; });
   h += '<div class="hr"></div><div class="ln"><span>合計</span><span>' + money(c.sub) + '</span></div>';
   if (c.disc) h += '<div class="ln ok"><span>' + esc(c.type) + '</span><span>−' + money(c.disc) + '</span></div>';
   h += '<div class="ln" style="align-items:baseline"><b style="font-size:16px">應付金額</b><b style="font-size:22px;color:var(--red)">' + money(c.total) + '</b></div>';
-  if (c.weigh.length) h += '<div class="ds">' + esc(c.weigh.join('、')) + ' 取貨時秤重另計</div>';
+  if (c.weigh.length) h += '<div class="ds">預估金額,臘肉可現場挑選,依秤重計價,多退少補。</div>';
   $('cItems').innerHTML = h;
   $('cPick').innerHTML = '<div style="display:flex;justify-content:space-between"><b style="font-size:16px">取貨</b><button class="back" style="width:auto;height:auto;font-size:13px;color:var(--red)" data-go="pPickup">修改</button></div>' +
     '<div class="ln"><span class="ds">日期時段</span><b>' + esc(S.date.label + ' ' + S.slot) + '</b></div>' +
@@ -365,8 +373,8 @@ function ticketHtml(o, big) {
     '<div class="ln"><span class="ds">取貨人</span><b>' + esc(o.name) + '</b></div><div class="hr"></div>' +
     '<div class="ln"><span>' + esc(o.items) + '</span></div>' +
     (o.discount ? '<div class="ln ok"><span>' + esc(o.discountType) + '</span><span>−' + money(o.discount) + '</span></div>' : '') +
-    '<div class="ln" style="align-items:baseline"><b>取貨時付款</b><b style="font-size:24px;color:' + (done ? '#8C7B6B' : 'var(--red)') + '">' + money(o.total) + (o.weigh ? ' + 秤重' : '') + '</b></div>' +
-    (o.weigh ? '<div class="ds">' + esc(o.weigh) + ' 取貨時秤重另計</div>' : '') +
+    '<div class="ln" style="align-items:baseline"><b>取貨時付款</b><b style="font-size:24px;color:' + (done ? '#8C7B6B' : 'var(--red)') + '">' + (o.weigh ? '約 ' : '') + money(o.total) + '</b></div>' +
+    (o.weigh ? '<div class="ds">預估金額,臘肉可現場挑選,依秤重計價,多退少補。</div>' : '') +
     '<div class="ds">取貨地點:' + esc(o.place) + '</div>' +
     (done ? '<div class="stamp">已取貨<br><span style="font-size:12px;font-weight:700">' + esc(o.pickedAt) + '</span></div>' : '') +
     '</div>';
@@ -377,7 +385,7 @@ function sendSummary(o) {
   var t = '【享糕點訂單】\n訂單編號:' + o.id + '\n取貨人:' + o.name + '\n取貨:' + o.dateLabel + ' ' + o.slot + '\n地點:' + o.place + '\n' +
     o.items.split('、').map(function (x) { return '・' + x; }).join('\n') +
     (o.discount ? '\n' + o.discountType + ' −' + money(o.discount) : '') +
-    '\n取貨時付款 ' + money(o.total) + (o.weigh ? '(秤重品項另計)' : '') + '\n取貨時出示此訊息或「我的訂單」畫面即可。';
+    '\n取貨時付款 ' + (o.weigh ? '約 ' : '') + money(o.total) + (o.weigh ? '\n預估金額,臘肉可現場挑選,依秤重計價,多退少補。' : '') + '\n取貨時出示此訊息或「我的訂單」畫面即可。';
   liff.sendMessages([{ type: 'text', text: t }]).catch(function () {});
 }
 
